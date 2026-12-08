@@ -1,22 +1,24 @@
 package com.flightreservation.flight_reservation_system.passenger;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 @Entity
 @Table(name = "passengers")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Passenger {
+
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
+    private static final Pattern PHONE_PATTERN =
+            Pattern.compile("^\\+?[0-9]{7,15}$");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -52,33 +54,33 @@ public class Passenger {
         String normalizedFirstName = normalizeText(firstName);
         String normalizedLastName = normalizeText(lastName);
         String normalizedEmail = normalizeEmail(email);
-        String normalizedPhoneNumber = normalizeText(phoneNumber);
+        String normalizedPhoneNumber = normalizePhoneNumber(phoneNumber);
 
-        if (normalizedFirstName == null || normalizedFirstName.isBlank()
+        if (normalizedFirstName == null
+                || normalizedFirstName.isBlank()
                 || normalizedFirstName.length() > 50) {
             throw new IllegalArgumentException(
                     "First name must contain between 1 and 50 characters"
             );
         }
 
-        if (normalizedLastName == null || normalizedLastName.isBlank()
+        if (normalizedLastName == null
+                || normalizedLastName.isBlank()
                 || normalizedLastName.length() > 50) {
             throw new IllegalArgumentException(
                     "Last name must contain between 1 and 50 characters"
             );
         }
 
-        if (normalizedEmail == null || normalizedEmail.isBlank()
+        if (normalizedEmail == null
                 || normalizedEmail.length() > 254
-                || !normalizedEmail.contains("@")) {
+                || !EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
             throw new IllegalArgumentException("Invalid email address");
         }
 
-        if (normalizedPhoneNumber == null || normalizedPhoneNumber.isBlank()
-                || normalizedPhoneNumber.length() > 20) {
-            throw new IllegalArgumentException(
-                    "Phone number must contain between 1 and 20 characters"
-            );
+        if (normalizedPhoneNumber == null
+                || !PHONE_PATTERN.matcher(normalizedPhoneNumber).matches()) {
+            throw new IllegalArgumentException("Invalid phone number");
         }
 
         this.firstName = normalizedFirstName;
@@ -105,5 +107,14 @@ public class Passenger {
                 ? null
                 : value.trim().toLowerCase(Locale.ROOT);
     }
-}
 
+    private static String normalizePhoneNumber(String value) {
+        if (value == null) {
+            return null;
+        }
+
+        String normalized = value.trim().replaceAll("[\\s()-]", "");
+
+        return normalized.isEmpty() ? null : normalized;
+    }
+}

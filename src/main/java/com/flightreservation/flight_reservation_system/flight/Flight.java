@@ -1,12 +1,6 @@
 package com.flightreservation.flight_reservation_system.flight;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -54,6 +48,10 @@ public class Flight {
     @Column(nullable = false)
     private LocalDateTime arrivalTime;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private FlightStatus status = FlightStatus.SCHEDULED;
+
     public Flight(
             String flightNumber,
             String departureAirport,
@@ -77,6 +75,11 @@ public class Flight {
             LocalDateTime departureTime,
             LocalDateTime arrivalTime
     ) {
+        if (status == FlightStatus.CANCELLED) {
+            throw new IllegalStateException(
+                    "Cannot update a cancelled flight"
+            );
+        }
         applyDetails(
                 flightNumber,
                 departureAirport,
@@ -138,7 +141,6 @@ public class Flight {
             );
         }
 
-        // Assign fields only after all validations pass.
         this.flightNumber = normalizedFlightNumber;
         this.departureAirport = normalizedDepartureAirport;
         this.arrivalAirport = normalizedArrivalAirport;
@@ -148,6 +150,14 @@ public class Flight {
 
     public Duration getDuration() {
         return Duration.between(departureTime, arrivalTime);
+    }
+
+    public void cancel() {
+        if (status == FlightStatus.CANCELLED) {
+            throw new IllegalStateException("Flight is already cancelled");
+        }
+
+        this.status = FlightStatus.CANCELLED;
     }
 
     private static String normalize(String value, String fieldName) {

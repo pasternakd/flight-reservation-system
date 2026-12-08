@@ -393,4 +393,50 @@ class FlightTest {
         assertThat(flight.getDepartureTime()).isEqualTo(departureTime);
         assertThat(flight.getArrivalTime()).isEqualTo(arrivalTime);
     }
+
+    @Test
+    void shouldCreateFlightWithScheduledStatus() {
+        assertThat(flight.getStatus())
+                .isEqualTo(FlightStatus.SCHEDULED);
+    }
+
+    @Test
+    void shouldCancelScheduledFlight() {
+        flight.cancel();
+
+        assertThat(flight.getStatus())
+                .isEqualTo(FlightStatus.CANCELLED);
+    }
+
+    @Test
+    void shouldNotCancelAlreadyCancelledFlight() {
+        flight.cancel();
+
+        assertThatThrownBy(() -> flight.cancel())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Flight is already cancelled");
+
+        assertThat(flight.getStatus())
+                .isEqualTo(FlightStatus.CANCELLED);
+    }
+
+    @Test
+    void shouldNotUpdateCancelledFlight() {
+        flight.cancel();
+
+        assertThatThrownBy(() -> flight.update(
+                "LO456",
+                "KRK",
+                "CDG",
+                LocalDateTime.of(2027, 2, 15, 8, 0),
+                LocalDateTime.of(2027, 2, 15, 11, 0)
+        ))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Cannot update a cancelled flight");
+
+        assertOriginalFlightDetails();
+
+        assertThat(flight.getStatus())
+                .isEqualTo(FlightStatus.CANCELLED);
+    }
 }

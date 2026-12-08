@@ -19,4 +19,8 @@ public interface ReservationFlightRepository
             String seatNumber,
             Long reservationFlightId
     );
+
+    boolean existsByFlight_Id(Long flightId);
+
+    boolean existsByFlight_IdAndActiveTrue(Long flightId);
 }
