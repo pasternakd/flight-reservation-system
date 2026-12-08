@@ -9,4 +9,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     Optional<Reservation> findByReservationNumber(String reservationNumber);
 
     boolean existsByReservationNumber(String reservationNumber);
+
+    boolean existsByPassenger_Id(Long passengerId);
 }
