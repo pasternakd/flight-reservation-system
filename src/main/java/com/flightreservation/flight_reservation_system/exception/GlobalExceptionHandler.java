@@ -3,6 +3,9 @@ package com.flightreservation.flight_reservation_system.exception;
 import com.flightreservation.flight_reservation_system.flight.exception.FlightAlreadyExistsException;
 import com.flightreservation.flight_reservation_system.flight.exception.FlightHasActiveReservationsException;
 import com.flightreservation.flight_reservation_system.flight.exception.FlightNotFoundException;
+import com.flightreservation.flight_reservation_system.passenger.exception.PassengerAlreadyExistsException;
+import com.flightreservation.flight_reservation_system.passenger.exception.PassengerNotFoundException;
+import com.flightreservation.flight_reservation_system.reservation.exception.PassengerHasReservationsException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -152,4 +155,39 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(PassengerNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handlePassengerNotFound(
+            PassengerNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return buildResponse(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(PassengerAlreadyExistsException.class)
+    public ResponseEntity<ApiErrorResponse> handlePassengerAlreadyExists(
+            PassengerAlreadyExistsException exception,
+            HttpServletRequest request
+    ) {
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                exception.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(PassengerHasReservationsException.class)
+    public ResponseEntity<ApiErrorResponse> handlePassengerHasReservations(
+            PassengerHasReservationsException exception,
+            HttpServletRequest request
+    ) {
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                exception.getMessage(),
+                request
+        );
+    }
 }
