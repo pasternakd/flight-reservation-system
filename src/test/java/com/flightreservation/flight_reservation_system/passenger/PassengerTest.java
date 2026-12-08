@@ -26,7 +26,7 @@ class PassengerTest {
                 " John ",
                 " Doe ",
                 " JOHN.DOE@EXAMPLE.COM ",
-                " +48123456789 "
+                " +48 123 456 789 "
         );
 
         assertThat(newPassenger.getFirstName()).isEqualTo("John");
@@ -43,7 +43,7 @@ class PassengerTest {
                 "Jane",
                 "Smith",
                 "JANE.SMITH@EXAMPLE.COM",
-                "+48987654321"
+                "+48 987 654 321"
         );
 
         assertThat(passenger.getFirstName()).isEqualTo("Jane");
@@ -102,7 +102,8 @@ class PassengerTest {
                 "jane@example.com",
                 " "
         ))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Invalid phone number");
 
         assertOriginalPassengerDetails();
     }
@@ -267,9 +268,7 @@ class PassengerTest {
                 null
         ))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining(
-                        "Phone number must contain between 1 and 20 characters"
-                );
+                .hasMessageContaining("Invalid phone number");
     }
 
     @Test
@@ -280,30 +279,46 @@ class PassengerTest {
                 "john@example.com",
                 " "
         ))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Invalid phone number");
     }
 
     @Test
-    void shouldRejectPhoneNumberLongerThanTwentyCharacters() {
+    void shouldRejectPhoneNumberWithMoreThanFifteenDigits() {
         assertThatThrownBy(() -> new Passenger(
                 "John",
                 "Doe",
                 "john@example.com",
-                "1".repeat(21)
+                "1".repeat(16)
         ))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Invalid phone number");
     }
 
     @Test
-    void shouldAcceptPhoneNumberWithExactlyTwentyCharacters() {
+    void shouldAcceptPhoneNumberWithExactlyFifteenDigits() {
         Passenger result = new Passenger(
                 "John",
                 "Doe",
                 "john@example.com",
-                "1".repeat(20)
+                "+123456789012345"
         );
 
-        assertThat(result.getPhoneNumber()).hasSize(20);
+        assertThat(result.getPhoneNumber())
+                .isEqualTo("+123456789012345");
+    }
+
+    @Test
+    void shouldNormalizePhoneNumber() {
+        Passenger result = new Passenger(
+                "John",
+                "Doe",
+                "john@example.com",
+                "+48 123-456-789"
+        );
+
+        assertThat(result.getPhoneNumber())
+                .isEqualTo("+48123456789");
     }
 
     private void assertOriginalPassengerDetails() {
