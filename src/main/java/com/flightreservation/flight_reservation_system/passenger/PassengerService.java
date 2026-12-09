@@ -6,7 +6,7 @@ import com.flightreservation.flight_reservation_system.passenger.dto.UpdatePasse
 import com.flightreservation.flight_reservation_system.passenger.exception.PassengerAlreadyExistsException;
 import com.flightreservation.flight_reservation_system.passenger.exception.PassengerNotFoundException;
 import com.flightreservation.flight_reservation_system.reservation.ReservationRepository;
-import com.flightreservation.flight_reservation_system.reservation.exception.PassengerHasReservationsException;
+import com.flightreservation.flight_reservation_system.passenger.exception.PassengerHasReservationsException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
