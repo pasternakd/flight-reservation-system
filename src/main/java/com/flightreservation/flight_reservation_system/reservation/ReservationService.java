@@ -1,5 +1,8 @@
 package com.flightreservation.flight_reservation_system.reservation;
 
+import com.flightreservation.flight_reservation_system.email.EmailFlightDetails;
+import com.flightreservation.flight_reservation_system.email.ReservationCancelledEvent;
+import com.flightreservation.flight_reservation_system.email.ReservationCreatedEvent;
 import com.flightreservation.flight_reservation_system.flight.Flight;
 import com.flightreservation.flight_reservation_system.flight.FlightRepository;
 import com.flightreservation.flight_reservation_system.flight.FlightStatus;
@@ -17,8 +20,10 @@ import com.flightreservation.flight_reservation_system.reservation.exception.Res
 import com.flightreservation.flight_reservation_system.reservation.exception.ReservationNotFoundException;
 import com.flightreservation.flight_reservation_system.reservation.exception.SeatAlreadyReservedException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.format.DateTimeFormatter;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -31,10 +36,17 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class ReservationService {
 
+    private static final DateTimeFormatter EMAIL_DATE_FORMATTER =
+            DateTimeFormatter.ofPattern(
+                    "dd MMMM yyyy 'at' HH:mm",
+                    Locale.ENGLISH
+            );
+
     private final ReservationRepository reservationRepository;
     private final ReservationFlightRepository reservationFlightRepository;
     private final FlightRepository flightRepository;
     private final PassengerRepository passengerRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public ReservationResponse createReservation(
@@ -93,6 +105,24 @@ public class ReservationService {
 
         Reservation savedReservation = reservationRepository.save(
                 reservation
+        );
+
+        List<EmailFlightDetails> flightDetails =
+                buildFlightDetails(savedReservation);
+
+        Passenger savedPassenger = savedReservation.getPassenger();
+
+        String passengerName = savedPassenger.getFirstName()
+                + " "
+                + savedPassenger.getLastName();
+
+        eventPublisher.publishEvent(
+                new ReservationCreatedEvent(
+                        savedPassenger.getEmail(),
+                        savedReservation.getReservationNumber(),
+                        passengerName,
+                        flightDetails
+                )
         );
 
         return mapToResponse(savedReservation);
@@ -195,7 +225,25 @@ public class ReservationService {
             }
         }
 
+        Passenger passenger = reservation.getPassenger();
+
+        String passengerName = passenger.getFirstName()
+                + " "
+                + passenger.getLastName();
+
+        List<EmailFlightDetails> flightDetails =
+                buildFlightDetails(reservation);
+
         reservation.cancel();
+
+        eventPublisher.publishEvent(
+                new ReservationCancelledEvent(
+                        passenger.getEmail(),
+                        reservation.getReservationNumber(),
+                        passengerName,
+                        flightDetails
+                )
+        );
     }
 
     private Passenger findOrCreatePassenger(
@@ -356,5 +404,28 @@ public class ReservationService {
                 passengerResponse,
                 flightResponses
         );
+    }
+
+    private List<EmailFlightDetails> buildFlightDetails(
+            Reservation reservation
+    ) {
+        return reservation.getFlights()
+                .stream()
+                .map(segment -> {
+                    Flight flight = segment.getFlight();
+
+                    String departureTime = flight.getDepartureTime()
+                            .format(EMAIL_DATE_FORMATTER);
+
+                    return new EmailFlightDetails(
+                            flight.getFlightNumber(),
+                            flight.getDepartureAirport(),
+                            flight.getArrivalAirport(),
+                            departureTime,
+                            segment.getSeatNumber(),
+                            segment.getSegmentType().name()
+                    );
+                })
+                .toList();
     }
 }
