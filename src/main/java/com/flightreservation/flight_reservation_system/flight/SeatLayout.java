@@ -1,10 +1,13 @@
 package com.flightreservation.flight_reservation_system.flight;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public final class SeatLayout {
 
     private static final int ROWS = 30;
@@ -16,9 +19,6 @@ public final class SeatLayout {
 
     private static final Set<String> VALID_SEATS =
             Set.copyOf(ALL_SEATS);
-
-    private SeatLayout() {
-    }
 
     public static String normalize(String seatNumber) {
         if (seatNumber == null || seatNumber.isBlank()) {

@@ -1,4 +1,4 @@
-package com.flightreservation.flight_reservation_system.reservation.exception;
+package com.flightreservation.flight_reservation_system.passenger.exception;
 
 public class PassengerHasReservationsException extends RuntimeException {
 

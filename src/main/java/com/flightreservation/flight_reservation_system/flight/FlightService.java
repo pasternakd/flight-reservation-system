@@ -3,17 +3,21 @@ package com.flightreservation.flight_reservation_system.flight;
 import com.flightreservation.flight_reservation_system.flight.dto.CreateFlightRequest;
 import com.flightreservation.flight_reservation_system.flight.dto.FlightResponse;
 import com.flightreservation.flight_reservation_system.flight.dto.UpdateFlightRequest;
+import com.flightreservation.flight_reservation_system.flight.exception.FlightAlreadyExistsException;
 import com.flightreservation.flight_reservation_system.flight.exception.FlightHasActiveReservationsException;
+import com.flightreservation.flight_reservation_system.flight.exception.FlightNotFoundException;
+import com.flightreservation.flight_reservation_system.reservation.Reservation;
+import com.flightreservation.flight_reservation_system.reservation.ReservationFlight;
 import com.flightreservation.flight_reservation_system.reservation.ReservationFlightRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.flightreservation.flight_reservation_system.flight.exception.FlightNotFoundException;
-import com.flightreservation.flight_reservation_system.flight.exception.FlightAlreadyExistsException;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -113,6 +117,20 @@ public class FlightService {
         Flight flight = findFlightById(id);
 
         flight.cancel();
+
+        List<ReservationFlight> activeSegments =
+                reservationFlightRepository
+                        .findAllByFlight_IdAndActiveTrue(id);
+
+        Set<Long> cancelledReservationIds = new HashSet<>();
+
+        for (ReservationFlight segment : activeSegments) {
+            Reservation reservation = segment.getReservation();
+
+            if (cancelledReservationIds.add(reservation.getId())) {
+                reservation.cancel();
+            }
+        }
 
         return mapToResponse(flight);
     }
