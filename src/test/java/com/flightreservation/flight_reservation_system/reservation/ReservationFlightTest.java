@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ReservationFlightTest {
 
@@ -38,6 +39,60 @@ class ReservationFlightTest {
         assertThat(segment.getReservation()).isSameAs(reservation);
         assertThat(segment.getSegmentType()).isEqualTo(SegmentType.OUTBOUND);
         assertThat(segment.isActive()).isTrue();
+    }
+
+    @Test
+    void shouldDeactivateReservationFlight() {
+        reservation.addFlight(flight, "12A", SegmentType.OUTBOUND);
+
+        ReservationFlight segment = reservation.getFlights().getFirst();
+
+        segment.deactivate();
+
+        assertThat(segment.isActive()).isFalse();
+    }
+
+    @Test
+    void shouldChangeSeat() {
+        reservation.addFlight(flight, "12A", SegmentType.OUTBOUND);
+
+        ReservationFlight segment = reservation.getFlights().getFirst();
+
+        segment.changeSeat("15B");
+
+        assertThat(segment.getSeatNumber()).isEqualTo("15B");
+    }
+
+    @Test
+    void shouldNormalizeNewSeatNumberWhenChangingSeat() {
+        reservation.addFlight(flight, "12A", SegmentType.OUTBOUND);
+
+        ReservationFlight segment = reservation.getFlights().getFirst();
+
+        segment.changeSeat(" 15b ");
+
+        assertThat(segment.getSeatNumber()).isEqualTo("15B");
+    }
+
+    @Test
+    void shouldNotChangeSeatWhenReservationFlightIsInactive() {
+        reservation.addFlight(flight, "12A", SegmentType.OUTBOUND);
+
+        ReservationFlight segment = reservation.getFlights().getFirst();
+        segment.deactivate();
+
+        assertThatThrownBy(() -> segment.changeSeat("15B"))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void shouldNotChangeSeatToInvalidSeatNumber() {
+        reservation.addFlight(flight, "12A", SegmentType.OUTBOUND);
+
+        ReservationFlight segment = reservation.getFlights().getFirst();
+
+        assertThatThrownBy(() -> segment.changeSeat("99Z"))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     private Flight aFlight() {
