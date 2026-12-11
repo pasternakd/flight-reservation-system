@@ -12,6 +12,7 @@ import com.flightreservation.flight_reservation_system.flight.exception.FlightNo
 import com.flightreservation.flight_reservation_system.passenger.Passenger;
 import com.flightreservation.flight_reservation_system.passenger.PassengerRepository;
 import com.flightreservation.flight_reservation_system.passenger.dto.PassengerResponse;
+import com.flightreservation.flight_reservation_system.passenger.exception.PassengerNotFoundException;
 import com.flightreservation.flight_reservation_system.reservation.dto.CreateReservationRequest;
 import com.flightreservation.flight_reservation_system.reservation.dto.ReservationFlightResponse;
 import com.flightreservation.flight_reservation_system.reservation.dto.ReservationResponse;
@@ -85,7 +86,7 @@ public class ReservationService {
             );
         }
 
-        Passenger passenger = findOrCreatePassenger(request);
+        Passenger passenger = findPassengerById(request.passengerId());
 
         Reservation reservation = new Reservation(passenger);
 
@@ -246,18 +247,9 @@ public class ReservationService {
         );
     }
 
-    private Passenger findOrCreatePassenger(
-            CreateReservationRequest request
-    ) {
-        Passenger candidate = new Passenger(
-                request.firstName(),
-                request.lastName(),
-                request.email(),
-                request.phoneNumber()
-        );
-
-        return passengerRepository.findByEmail(candidate.getEmail())
-                .orElseGet(() -> passengerRepository.save(candidate));
+    private Passenger findPassengerById(Long passengerId) {
+        return passengerRepository.findById(passengerId)
+                .orElseThrow(() -> new PassengerNotFoundException(passengerId));
     }
 
     private Flight findBookableFlight(Long flightId) {

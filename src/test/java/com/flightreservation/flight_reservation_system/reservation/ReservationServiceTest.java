@@ -10,6 +10,7 @@ import com.flightreservation.flight_reservation_system.flight.exception.FlightAl
 import com.flightreservation.flight_reservation_system.flight.exception.FlightNotFoundException;
 import com.flightreservation.flight_reservation_system.passenger.Passenger;
 import com.flightreservation.flight_reservation_system.passenger.PassengerRepository;
+import com.flightreservation.flight_reservation_system.passenger.exception.PassengerNotFoundException;
 import com.flightreservation.flight_reservation_system.reservation.dto.CreateReservationRequest;
 import com.flightreservation.flight_reservation_system.reservation.dto.ReservationResponse;
 import com.flightreservation.flight_reservation_system.reservation.exception.FlightNotBookableException;
@@ -79,7 +80,7 @@ class ReservationServiceTest {
         when(flightRepository.findById(1L))
                 .thenReturn(Optional.of(outboundFlight));
 
-        when(passengerRepository.findByEmail("john.smith@example.com"))
+        when(passengerRepository.findById(1L))
                 .thenReturn(Optional.of(passenger));
 
         when(reservationRepository.save(any(Reservation.class)))
@@ -105,7 +106,7 @@ class ReservationServiceTest {
     }
 
     @Test
-    void shouldCreateReservationWithNewPassenger() {
+    void shouldNotCreateReservationWhenPassengerDoesNotExist() {
         Flight outboundFlight = createOutboundFlight();
 
         CreateReservationRequest request = createRequest(
@@ -115,24 +116,16 @@ class ReservationServiceTest {
         when(flightRepository.findById(1L))
                 .thenReturn(Optional.of(outboundFlight));
 
-        when(passengerRepository.findByEmail("john.smith@example.com"))
+        when(passengerRepository.findById(1L))
                 .thenReturn(Optional.empty());
 
-        when(passengerRepository.save(any(Passenger.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        assertThatThrownBy(() ->
+                reservationService.createReservation(request)
+        )
+                .isInstanceOf(PassengerNotFoundException.class);
 
-        when(reservationRepository.save(any(Reservation.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        ReservationResponse response =
-                reservationService.createReservation(request);
-
-        assertThat(response.passenger().email())
-                .isEqualTo("john.smith@example.com");
-
-        verify(passengerRepository).save(any(Passenger.class));
-        verify(reservationRepository).save(any(Reservation.class));
-        verify(eventPublisher).publishEvent(any(ReservationCreatedEvent.class));
+        verify(reservationRepository, never()).save(any(Reservation.class));
+        verify(eventPublisher, never()).publishEvent(any());
     }
 
     @Test
@@ -150,7 +143,7 @@ class ReservationServiceTest {
         when(flightRepository.findById(2L))
                 .thenReturn(Optional.of(returnFlight));
 
-        when(passengerRepository.findByEmail("john.smith@example.com"))
+        when(passengerRepository.findById(1L))
                 .thenReturn(Optional.of(passenger));
 
         when(reservationRepository.save(any(Reservation.class)))
@@ -190,7 +183,7 @@ class ReservationServiceTest {
         when(flightRepository.findById(2L))
                 .thenReturn(Optional.of(returnFlight));
 
-        when(passengerRepository.findByEmail("john.smith@example.com"))
+        when(passengerRepository.findById(1L))
                 .thenReturn(Optional.of(passenger));
 
         when(reservationRepository.save(any(Reservation.class)))
@@ -584,10 +577,7 @@ class ReservationServiceTest {
             String returnSeat
     ) {
         return new CreateReservationRequest(
-                "John",
-                "Smith",
-                "john.smith@example.com",
-                "+48123456789",
+                1L,
                 outboundFlightId,
                 outboundSeat,
                 returnFlightId,
