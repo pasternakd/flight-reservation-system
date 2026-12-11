@@ -139,7 +139,7 @@ The API documentation covers the following modules:
 
 The interactive documentation allows users to explore and test the available API endpoints.
 
-![Swagger UI](docs/images/swagger-ui.png)
+![Swagger UI](docs/images/swagger-ui.PNG)
 
 ### Trying the API
 
@@ -174,13 +174,13 @@ For configuration details, see the [Configuration](#configuration) section.
 
 Example of an email sent after a reservation is successfully created.
 
-![Reservation Confirmation Email](docs/images/reservation-confirmation-email.png)
+![Reservation Confirmation Email](docs/images/reservation-confirmation-email.PNG)
 
 ### Reservation Cancellation
 
 Example of an email sent after a reservation is cancelled.
 
-![Reservation Cancellation Email](docs/images/reservation-cancellation-email.png)
+![Reservation Cancellation Email](docs/images/reservation-cancellation-email.PNG)
 
 ## Architecture
 
