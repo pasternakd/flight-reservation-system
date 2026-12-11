@@ -27,7 +27,7 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
             summary = "Create a reservation",
-            description = "Creates a new reservation for a passenger and assigns the selected flight seat. Checks seat availability before booking."
+            description = "Creates a new reservation for an existing passenger identified by passengerId and assigns the selected flight seat. Checks seat availability before booking."
     )
     public ReservationResponse createReservation(
             @Valid @RequestBody CreateReservationRequest request
@@ -50,7 +50,7 @@ public class ReservationController {
             description = "Returns details of a reservation identified by its reservation number."
     )
     public ReservationResponse getReservationByNumber(
-            @Parameter(description = "Unique reservation number", example = "RES-2027-000001")
+            @Parameter(description = "Unique reservation number", example = "MEDYPJP5")
             @PathVariable String reservationNumber
     ) {
         return reservationService.getReservationByNumber(
@@ -76,7 +76,7 @@ public class ReservationController {
             description = "Changes the assigned seat for the selected flight segment."
     )
     public ReservationResponse changeSeat(
-            @Parameter(description = "Unique reservation number", example = "RES-2027-000001")
+            @Parameter(description = "Unique reservation number", example = "MEDYPJP5")
             @PathVariable String reservationNumber,
 
             @Parameter(description = "Flight segment to update", example = "OUTBOUND")
@@ -99,7 +99,7 @@ public class ReservationController {
             description = "Cancels an existing reservation and releases its assigned seats."
     )
     public void cancelReservation(
-            @Parameter(description = "Unique reservation number", example = "RES-2027-000001")
+            @Parameter(description = "Unique reservation number", example = "MEDYPJP5")
             @PathVariable String reservationNumber
     ) {
         reservationService.cancelReservation(reservationNumber);
